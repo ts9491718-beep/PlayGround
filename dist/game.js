@@ -18,6 +18,7 @@ let player={z:0,x:0,speed:0,steer:0,lap:1};
 let opponents=[];
 let startTime=0,raceStarted=false,finished=false,elapsed=0,last=performance.now();
 let countdown=3, countdownTimer=0, particles=[];
+let paused=false;
 const names=['#34','#08','#77','#51','#19'];
 for(let i=0;i<5;i++)opponents.push({z:(i+1)*-950-800,x:(i%2?-.55:.55)+(i%3-.8)*.15,speed:165+i*5,color:['#ff2e55','#28a6ff','#f6a900','#875cff','#3cf2a8'][i],lane:i%2?.55:-.55});
 
@@ -109,7 +110,7 @@ function curvefix(curve,dz){return curve*dz*.9}
 function drawParticles(){for(const p of particles){ctx.fillStyle=p.c;ctx.globalAlpha=p.a;ctx.fillRect(p.x,p.y,p.size,p.size);ctx.globalAlpha=1;p.y+=p.vy;p.x+=p.vx;p.a-=.035;}particles=particles.filter(p=>p.a>0);}
 
 function update(dt){
-  if(!raceStarted)return;
+  if(!raceStarted||paused)return;
   const throttle=controls.throttle||keys.arrowup||keys.w;
   const brake=controls.brake||keys.arrowdown||keys.s;
   const left=controls.left||keys.arrowleft||keys.a;
@@ -142,7 +143,7 @@ function updateHud(){
 }
 
 function frame(now){const dt=Math.min(.033,(now-last)/1000);last=now;
-  if(!raceStarted&&!finished){countdownTimer+=dt;if(countdownTimer>1){countdownTimer=0;countdown--;if(countdown===0){$('countdown').textContent='GO';raceStarted=true;startTime=performance.now();setTimeout(()=>$('countdown').classList.add('hide'),500);}else $('countdown').textContent=countdown;} }
+  if(!raceStarted&&!finished&&!paused){countdownTimer+=dt;if(countdownTimer>=1){countdownTimer-=1;countdown--;if(countdown<=0){$('countdown').textContent='GO';raceStarted=true;startTime=performance.now();setTimeout(()=>$('countdown').classList.add('hide'),700);}else $('countdown').textContent=String(countdown);} }
   update(dt);drawSky();drawRoad();drawObjects();
   const steerTilt=player.steer*4;ctx.save();ctx.translate(-steerTilt,0);drawCar(W/2,H*.84,1.65,'#dce4e7',true);ctx.restore();drawParticles();updateHud();requestAnimationFrame(frame);
 }
